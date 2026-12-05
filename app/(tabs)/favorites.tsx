@@ -3,21 +3,23 @@ import { useAuthStore } from "@/store/authStore";
 import useFavoritesStore from "@/store/favoritesStore";
 import { Place } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { JSX, useEffect, useState, useMemo } from "react";
-import { ScrollView, LayoutAnimation, Modal } from "react-native";
-import MapView, { Marker, Region } from "react-native-maps";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { router } from "expo-router";
+import { JSX, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  LayoutAnimation,
+  Modal,
   Platform,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import MapView, { Marker, Region } from "react-native-maps";
 
 const MAP_VISIBILITY_KEY = "crowdy_favorites_map_visible";
 
@@ -29,8 +31,8 @@ const MAP_VISIBILITY_KEY = "crowdy_favorites_map_visible";
  */
 function getRegionForPlaces(places: Place[]): Region | null {
   const locations = places
-      .map((p) => p.location)
-      .filter((loc): loc is { lat: number; lng: number } => !!loc);
+    .map((p) => p.location)
+    .filter((loc): loc is { lat: number; lng: number } => !!loc);
 
   if (locations.length === 0) return null;
 
@@ -82,26 +84,24 @@ export default function FavoritesScreen(): JSX.Element {
 
   // Get unique categories from favorites
   const categories = Array.from(
-      new Set(
-          favorites
-              .map((fav) => fav.place?.category)
-              .filter(Boolean) as string[]
-      )
+    new Set(
+      favorites.map((fav) => fav.place?.category).filter(Boolean) as string[],
+    ),
   ).sort();
 
   // Filter favorites by selected category
   const filteredFavorites = selectedCategory
-      ? favorites.filter((fav) => fav.place?.category === selectedCategory)
-      : favorites;
+    ? favorites.filter((fav) => fav.place?.category === selectedCategory)
+    : favorites;
 
   const mapRegion = useMemo(
-      () => getRegionForPlaces(filteredFavorites.map((f) => f.place)),
-      [filteredFavorites]
+    () => getRegionForPlaces(filteredFavorites.map((f) => f.place)),
+    [filteredFavorites],
   );
 
   // Handle category selection with a smooth micro-animation
   const handleCategorySelect = (category: string | null) => {
-    if (Platform.OS !== 'web') {
+    if (Platform.OS !== "web") {
       LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     }
     setSelectedCategory(category);
@@ -111,37 +111,43 @@ export default function FavoritesScreen(): JSX.Element {
   // (list-only) if nothing has been saved yet.
   useEffect(() => {
     AsyncStorage.getItem(MAP_VISIBILITY_KEY)
-        .then((val) => {
-          if (val !== null) setShowMap(val === "true");
-        })
-        .catch((err) => console.error("Failed to load map visibility preference:", err));
+      .then((val) => {
+        if (val !== null) setShowMap(val === "true");
+      })
+      .catch((err) =>
+        console.error("Failed to load map visibility preference:", err),
+      );
   }, []);
 
   const handleToggleMap = () => {
     const next = !showMap;
     setShowMap(next);
     AsyncStorage.setItem(MAP_VISIBILITY_KEY, next.toString()).catch((err) =>
-        console.error("Failed to save map visibility preference:", err)
+      console.error("Failed to save map visibility preference:", err),
     );
   };
 
   // Log state changes for debugging
   useEffect(() => {
-    console.log('Categories found:', categories);
-    console.log('Favorites loaded:', favorites);
-    console.log('Favorites length:', favorites.length);
+    console.log("Categories found:", categories);
+    console.log("Favorites loaded:", favorites);
+    console.log("Favorites length:", favorites.length);
   }, [favorites, categories]);
 
   // Fetch favorites when authenticated
   useEffect(() => {
-    const fetchData = async () => { // Renamed slightly to avoid namespace confusion
+    const fetchData = async () => {
+      // Renamed slightly to avoid namespace confusion
       if (isAuthenticated) {
         await fetchFavorites();
       }
     };
 
     fetchData().catch((error) => {
-      console.error("Failed to automatically synchronize user favorites on mount:", error);
+      console.error(
+        "Failed to automatically synchronize user favorites on mount:",
+        error,
+      );
     });
   }, [fetchFavorites, isAuthenticated]);
 
@@ -181,229 +187,234 @@ export default function FavoritesScreen(): JSX.Element {
   // ── Not authenticated ────────────────────────────────────────────────────────
   if (!isAuthenticated) {
     return (
-        <View style={styles.centeredContainer}>
-          <Ionicons name="heart-outline" size={64} color="#E5E7EB" />
-          <Text style={styles.gateTitle}>Save your favorite places</Text>
-          <Text style={styles.gateSubtitle}>
-            Sign in to keep track of places you love and check their crowd levels
-            anytime.
-          </Text>
-          <TouchableOpacity
-              style={styles.signInButton}
-              onPress={() => router.push("/(auth)/sign-in")}
-              activeOpacity={0.85}
-          >
-            <Text style={styles.signInButtonText}>Sign in</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-              style={styles.signUpButton}
-              onPress={() => router.push("/(auth)/sign-up")}
-              activeOpacity={0.85}
-          >
-            <Text style={styles.signUpButtonText}>Create account</Text>
-          </TouchableOpacity>
-        </View>
+      <View style={styles.centeredContainer}>
+        <Ionicons name="heart-outline" size={64} color="#E5E7EB" />
+        <Text style={styles.gateTitle}>Save your favorite places</Text>
+        <Text style={styles.gateSubtitle}>
+          Sign in to keep track of places you love and check their crowd levels
+          anytime.
+        </Text>
+        <TouchableOpacity
+          style={styles.signInButton}
+          onPress={() => router.push("/(auth)/sign-in")}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.signInButtonText}>Sign in</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.signUpButton}
+          onPress={() => router.push("/(auth)/sign-up")}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.signUpButtonText}>Create account</Text>
+        </TouchableOpacity>
+      </View>
     );
   }
 
   // ── Loading ──────────────────────────────────────────────────────────────────
   if (isLoading && favorites.length === 0) {
     return (
-        <View style={styles.centeredContainer}>
-          <ActivityIndicator size="large" color="#6C63FF" />
-        </View>
+      <View style={styles.centeredContainer}>
+        <ActivityIndicator size="large" color="#6C63FF" />
+      </View>
     );
   }
 
   // ── Authenticated ────────────────────────────────────────────────────────────
   return (
-      <View style={styles.container}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.headerSpacer} />
-          <Text style={styles.headerTitle}>Favorites</Text>
-          <TouchableOpacity
-              style={styles.mapToggleButton}
-              onPress={handleToggleMap}
-              activeOpacity={0.7}
-          >
-            <Ionicons
-                name={showMap ? "map" : "map-outline"}
-                size={22}
-                color={showMap ? "#FAD341" : "#1A1A2E"}
-            />
-          </TouchableOpacity>
-          {isSyncing && <ActivityIndicator size="small" color="#6C63FF" style={styles.syncIndicator} />}
-        </View>
-
-        {/* Map preview — non-interactive, tap to expand fullscreen. Only
-            rendered if there's at least one favorite with a usable location. */}
-        {showMap && mapRegion && (
-            <TouchableOpacity
-                style={styles.mapPreviewContainer}
-                activeOpacity={0.85}
-                onPress={() => setIsMapExpanded(true)}
-            >
-              <MapView
-                  style={styles.mapPreview}
-                  region={mapRegion}
-                  scrollEnabled={false}
-                  zoomEnabled={false}
-                  rotateEnabled={false}
-                  pitchEnabled={false}
-                  pointerEvents="none"
-              >
-                {filteredFavorites.map((fav) => (
-                    <Marker
-                        key={fav.place.id}
-                        coordinate={{
-                          latitude: fav.place.location.lat,
-                          longitude: fav.place.location.lng,
-                        }}
-                    />
-                ))}
-              </MapView>
-              <View style={styles.mapPreviewOverlay}>
-                <Ionicons name="expand-outline" size={16} color="#fff" />
-                <Text style={styles.mapPreviewOverlayText}>Tap to expand</Text>
-              </View>
-            </TouchableOpacity>
-        )}
-
-        {/* Category Filter */}
-        {categories.length > 0 && favorites.length > 0 && (
-              <View style={styles.filterContainer}>
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.filterScroll}
-                >
-                  <TouchableOpacity
-                      style={[
-                        styles.filterTag,
-                        selectedCategory === null && styles.filterTagActive,
-                      ]}
-                      onPress={() => handleCategorySelect(null)}
-                  >
-                    <Text
-                        style={[
-                          styles.filterTagText,
-                          selectedCategory === null && styles.filterTagTextActive,
-                        ]}
-                    >
-                      All
-                    </Text>
-                  </TouchableOpacity>
-
-                  {categories.map((category) => (
-                      <TouchableOpacity
-                          key={category}
-                          style={[
-                            styles.filterTag,
-                            selectedCategory === category && styles.filterTagActive,
-                          ]}
-                          onPress={() => handleCategorySelect(category)}
-                      >
-                        <Text
-                            style={[
-                              styles.filterTagText,
-                              selectedCategory === category &&
-                              styles.filterTagTextActive,
-                            ]}
-                        >
-                          {category.charAt(0).toUpperCase() + category.slice(1)}
-                        </Text>
-                      </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
-        )}
-
-        {/* Error */}
-        {error && (
-            <View style={styles.errorBox}>
-              <Text style={styles.errorText}>{error}</Text>
-            </View>
-        )}
-
-        {/* List */}
-        <FlatList
-            data={filteredFavorites}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-                <PlaceCard
-                    place={item.place}
-                    onPress={() => handlePlacePress(item.place)}
-                    onFavoritePress={() => handleRemoveFavorite(item.place.id)}
-                    isFavorite
-                />
-            )}
-            contentContainerStyle={styles.listContent}
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={handleRefresh}
-                  tintColor="#6C63FF"
-              />
-            }
-            ListEmptyComponent={
-              <View style={styles.emptyState}>
-                <Ionicons name="heart-outline" size={48} color="#E5E7EB" />
-                <Text style={styles.emptyTitle}>
-                  {selectedCategory
-                      ? `No ${selectedCategory}s saved`
-                      : "No favorites yet"}
-                </Text>
-                <Text style={styles.emptySubtitle}>
-                  {selectedCategory
-                      ? "Try another category or explore more places."
-                      : "Tap the heart on any place to save it here."}
-                </Text>
-                <TouchableOpacity
-                    style={styles.exploreButton}
-                    onPress={() => router.push("/(tabs)/explore")}
-                    activeOpacity={0.85}
-                >
-                  <Text style={styles.exploreButtonText}>Start exploring</Text>
-                </TouchableOpacity>
-              </View>
-            }
-        />
-
-        {/* Fullscreen interactive map */}
-        <Modal
-            visible={isMapExpanded}
-            animationType="slide"
-            onRequestClose={() => setIsMapExpanded(false)}
+    <View style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.headerSpacer} />
+        <Text style={styles.headerTitle}>Favorites</Text>
+        <TouchableOpacity
+          style={styles.mapToggleButton}
+          onPress={handleToggleMap}
+          activeOpacity={0.7}
         >
-          <View style={styles.fullscreenContainer}>
-            {mapRegion && (
-                <MapView style={styles.fullscreenMap} initialRegion={mapRegion}>
-                  {filteredFavorites.map((fav) => (
-                      <Marker
-                          key={fav.place.id}
-                          coordinate={{
-                            latitude: fav.place.location.lat,
-                            longitude: fav.place.location.lng,
-                          }}
-                          title={fav.place.name}
-                          description={fav.place.address}
-                          onCalloutPress={() => handlePlacePress(fav.place)}
-                      />
-                  ))}
-                </MapView>
-            )}
+          <Ionicons
+            name={showMap ? "map" : "map-outline"}
+            size={22}
+            color={showMap ? "#FAD341" : "#1A1A2E"}
+          />
+        </TouchableOpacity>
+        {isSyncing && (
+          <ActivityIndicator
+            size="small"
+            color="#6C63FF"
+            style={styles.syncIndicator}
+          />
+        )}
+      </View>
+
+      {/* Map preview — non-interactive, tap to expand fullscreen. Only
+            rendered if there's at least one favorite with a usable location. */}
+      {showMap && mapRegion && (
+        <TouchableOpacity
+          style={styles.mapPreviewContainer}
+          activeOpacity={0.85}
+          onPress={() => setIsMapExpanded(true)}
+        >
+          <MapView
+            style={styles.mapPreview}
+            region={mapRegion}
+            scrollEnabled={false}
+            zoomEnabled={false}
+            rotateEnabled={false}
+            pitchEnabled={false}
+            pointerEvents="none"
+          >
+            {filteredFavorites.map((fav) => (
+              <Marker
+                key={fav.place.id}
+                coordinate={{
+                  latitude: fav.place.location.lat,
+                  longitude: fav.place.location.lng,
+                }}
+              />
+            ))}
+          </MapView>
+          <View style={styles.mapPreviewOverlay}>
+            <Ionicons name="expand-outline" size={16} color="#fff" />
+            <Text style={styles.mapPreviewOverlayText}>Tap to expand</Text>
+          </View>
+        </TouchableOpacity>
+      )}
+
+      {/* Category Filter */}
+      {categories.length > 0 && favorites.length > 0 && (
+        <View style={styles.filterContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterScroll}
+          >
             <TouchableOpacity
-                style={styles.fullscreenCloseButton}
-                onPress={() => setIsMapExpanded(false)}
-                activeOpacity={0.8}
+              style={[
+                styles.filterTag,
+                selectedCategory === null && styles.filterTagActive,
+              ]}
+              onPress={() => handleCategorySelect(null)}
             >
-              <Ionicons name="close" size={24} color="#1A1A2E" />
+              <Text
+                style={[
+                  styles.filterTagText,
+                  selectedCategory === null && styles.filterTagTextActive,
+                ]}
+              >
+                All
+              </Text>
+            </TouchableOpacity>
+
+            {categories.map((category) => (
+              <TouchableOpacity
+                key={category}
+                style={[
+                  styles.filterTag,
+                  selectedCategory === category && styles.filterTagActive,
+                ]}
+                onPress={() => handleCategorySelect(category)}
+              >
+                <Text
+                  style={[
+                    styles.filterTagText,
+                    selectedCategory === category && styles.filterTagTextActive,
+                  ]}
+                >
+                  {category.charAt(0).toUpperCase() + category.slice(1)}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
+
+      {/* Error */}
+      {error && (
+        <View style={styles.errorBox}>
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      )}
+
+      {/* List */}
+      <FlatList
+        data={filteredFavorites}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <PlaceCard
+            place={item.place}
+            onPress={() => handlePlacePress(item.place)}
+            onFavoritePress={() => handleRemoveFavorite(item.place.id)}
+            isFavorite
+          />
+        )}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor="#6C63FF"
+          />
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyState}>
+            <Ionicons name="heart-outline" size={48} color="#E5E7EB" />
+            <Text style={styles.emptyTitle}>
+              {selectedCategory
+                ? `No ${selectedCategory}s saved`
+                : "No favorites yet"}
+            </Text>
+            <Text style={styles.emptySubtitle}>
+              {selectedCategory
+                ? "Try another category or explore more places."
+                : "Tap the heart on any place to save it here."}
+            </Text>
+            <TouchableOpacity
+              style={styles.exploreButton}
+              onPress={() => router.push("/(tabs)/explore")}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.exploreButtonText}>Start exploring</Text>
             </TouchableOpacity>
           </View>
-        </Modal>
-      </View>
+        }
+      />
+
+      {/* Fullscreen interactive map */}
+      <Modal
+        visible={isMapExpanded}
+        animationType="slide"
+        onRequestClose={() => setIsMapExpanded(false)}
+      >
+        <View style={styles.fullscreenContainer}>
+          {mapRegion && (
+            <MapView style={styles.fullscreenMap} initialRegion={mapRegion}>
+              {filteredFavorites.map((fav) => (
+                <Marker
+                  key={fav.place.id}
+                  coordinate={{
+                    latitude: fav.place.location.lat,
+                    longitude: fav.place.location.lng,
+                  }}
+                  title={fav.place.name}
+                  description={fav.place.address}
+                  onCalloutPress={() => handlePlacePress(fav.place)}
+                />
+              ))}
+            </MapView>
+          )}
+          <TouchableOpacity
+            style={styles.fullscreenCloseButton}
+            onPress={() => setIsMapExpanded(false)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="close" size={24} color="#1A1A2E" />
+          </TouchableOpacity>
+        </View>
+      </Modal>
+    </View>
   );
 }
 
@@ -437,9 +448,9 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     fontSize: 20,
-    fontWeight: '700',
-    color: '#1A1A2E',
-    textAlign: 'center',
+    fontWeight: "700",
+    color: "#1A1A2E",
+    textAlign: "center",
   },
   mapToggleButton: {
     width: 28,
@@ -508,14 +519,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   filterContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     marginHorizontal: 16,
     marginTop: 12,
     marginBottom: 12,
     borderRadius: 16,
     padding: 12,
     borderWidth: 0.5,
-    borderColor: '#DFDEDA',
+    borderColor: "#DFDEDA",
   },
   filterScroll: {
     paddingHorizontal: 4,

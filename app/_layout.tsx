@@ -1,8 +1,7 @@
 import { Stack } from 'expo-router';
 import { Amplify } from 'aws-amplify';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import { JSX } from 'react';
+import { useEffect, type JSX } from 'react';
 import outputs from '../amplify_outputs.json';
 
 SplashScreen.preventAutoHideAsync().then(() => {

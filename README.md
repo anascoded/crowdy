@@ -2,7 +2,7 @@
 
 A React Native mobile application that displays real-time crowd levels for venues and places, helping users find the perfect time to visit their favorite locations.
 
-## 🎯 Overview
+## Overview
 
 Crowdy is a crowd intelligence app that displays live busyness levels and 7-day historical crowd data for thousands of venues. Users can search for places, save favorites, and make informed decisions about when to visit based on crowd patterns.
 
@@ -15,7 +15,7 @@ Crowdy is a crowd intelligence app that displays live busyness levels and 7-day 
 - User authentication via AWS Cognito
 - Best time to visit recommendations (Beta)
 
-## 📱 Tech Stack
+## Tech Stack
 
 ### Frontend
 - **React Native** with Expo Router (file-based routing)
@@ -37,7 +37,7 @@ Crowdy is a crowd intelligence app that displays live busyness levels and 7-day 
 - **AsyncStorage** - Local favorites & activity persistence
 - **expo-font** - Custom font loading
 
-## ✨ Features
+## Features
 
 ### Core Features
 - **Live Crowd Meters** - See current busyness percentage with visual indicators (Not Busy, Moderate, Busy, Very Busy)
@@ -54,14 +54,14 @@ Crowdy is a crowd intelligence app that displays live busyness levels and 7-day 
 - **Events Nearby** - Discover events happening in your area
 
 ### Advanced Features
-- 🔄 Real-time synchronization via AWS AppSync
-- 📊 Historical data visualization with react-native-svg
-- 🎨 Beautiful UI with Ionicons & custom styling
-- 🔐 Secure authentication with custom auth flow
-- 📍 Geolocation-based search & filtering
-- ⚡ Optimized data fetching with React Query
+- Real-time synchronization via AWS AppSync
+- Historical data visualization with react-native-svg
+- Beautiful UI with Ionicons & custom styling
+- Secure authentication with custom auth flow
+- Geolocation-based search & filtering
+- Optimized data fetching with React Query
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 - Node.js 18+ & npm 9+
@@ -108,7 +108,7 @@ Press:
 - `w` for web
 - `r` to reload
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 crowdy/
@@ -173,14 +173,7 @@ crowdy/
 └── README.md                     # This file
 ```
 
-## 🔐 Authentication
-
-### AWS Cognito Setup
-- **User Pool ID:** `us-east-2_3bfaUO3G3`
-- **Client ID:** `8gvkunbuu3a8ulqi8u3tuja1t`
-- **Auth Flow:** USER_PASSWORD_AUTH (critical for React Native)
-- **MFA:** Disabled
-- **Password Policy:** Min 8 chars, uppercase, lowercase, numbers, symbols
+## Authentication
 
 ### Authentication Flow
 1. User signs up → email verification
@@ -189,7 +182,7 @@ crowdy/
 4. Automatic session refresh via Cognito tokens
 5. Sign out clears all stored credentials
 
-## 📡 API Integration
+## API Integration
 
 ### Google Places API
 - **Endpoint:** `places-backend.googleapis.com` (Legacy)
@@ -208,9 +201,9 @@ crowdy/
 - **Auth:** AMAZON_COGNITO_USER_POOLS + API_KEY
 - **Operations:** Create, Read, Update, Delete
 
-## 🎨 UI/UX Features
+## UI/UX Features
 
-### Design System
+### Design System (TBD)
 - **Primary Color:** #CA3519 (burnt orange)
 - **Secondary Color:** #FAD341 (bright yellow)
 - **Success Color:** #31C950 (green)
@@ -228,7 +221,7 @@ crowdy/
 - Layout animations on favorites filter toggle
 - Custom chart animations with react-native-svg
 
-## 🚢 Deployment
+## Deployment
 
 ### EAS Build (Recommended)
 
@@ -260,7 +253,7 @@ eas build --platform ios --profile preview
 - **Module not found:** Verify `amplify_outputs.json` is in root
 - **Icon issues:** Ensure icons are 1024x1024 PNG with proper formats
 
-## 🔧 Configuration Files
+## Configuration Files
 
 ### `app.json`
 - App metadata (name, version, bundle ID)
@@ -285,7 +278,7 @@ eas build --platform ios --profile preview
 - Submission configurations
 - Platform-specific settings
 
-## 📊 Data Models
+## Data Models
 
 ### UserProfile
 ```graphql
@@ -324,7 +317,7 @@ eas build --platform ios --profile preview
 }
 ```
 
-## 🎯 Key Implementation Details
+## Key Implementation Details
 
 ### Remember Me
 - Credentials stored in `expo-secure-store` (encrypted)
@@ -346,24 +339,24 @@ eas build --platform ios --profile preview
 - Historical data stored in DynamoDB via AppSync
 - Best time calculation based on future hours
 
-## 🐛 Common Issues & Solutions
+## Common Issues & Solutions
 
 ### Issue: "No development build installed"
 **Solution:** Run `expo run:android` or `expo run:ios`
 
 ### Issue: "Module not found: expo-google-fonts"
-**Solution:** Remove Poppins font (no custom fonts needed)
+**Solution:** Remove the Poppins font (no custom fonts needed)
 
 ### Issue: "UserAlreadyAuthenticatedException"
 **Solution:** Call `signOut()` before `signIn()` in authService
 
 ### Issue: "Cannot find module amplify_outputs.json"
-**Solution:** Ensure file is in project root and committed to git
+**Solution:** Ensure the file is in the project root and committed to git
 
 ### Issue: Splash screen shows indefinitely
 **Solution:** Check `SplashScreen.hideAsync()` is called in `_layout.tsx`
 
-## 📚 Resources
+## Resources
 
 - [Expo Documentation](https://docs.expo.dev)
 - [AWS Amplify Docs](https://docs.amplify.aws)
@@ -372,7 +365,7 @@ eas build --platform ios --profile preview
 - [Zustand Docs](https://github.com/pmndrs/zustand)
 - [Google Places API](https://developers.google.com/maps/documentation/places)
 
-## 🤝 Contributing
+## Contributing
 
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/amazing-feature`
@@ -380,18 +373,18 @@ eas build --platform ios --profile preview
 4. Push to branch: `git push origin feature/amazing-feature`
 5. Open a Pull Request
 
-## 📝 License
+## License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
-## 👤 Author
+## Author
 
 **Crowdy Development Team**
 - GitHub: [@crowdyapp](https://github.com/crowdyapp)
 - Email: support@crowdy.app
 - Website: [www.crowdy.app](https://www.crowdy.app)
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - Google for Places API
 - Outscraper for crowd data
@@ -401,6 +394,6 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ---
 
-**Last Updated:** May 31, 2026
+**Last Updated:** October 22, 2026
 **App Version:** 1.0.0
 **Status:** In Development
