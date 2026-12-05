@@ -6,13 +6,15 @@ import { placesService } from "@/services/placesService";
 import { useAuthStore } from "@/store/authStore";
 import useFavoritesStore from "@/store/favoritesStore";
 import { Place } from "@/types";
+import { capitalizeWords } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useLocalSearchParams } from "expo-router";
 import { JSX, useEffect, useMemo, useState } from "react";
-import { Linking } from 'react-native';
 import {
   ActivityIndicator,
   Image,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -20,8 +22,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import {capitalizeWords} from "@/utils";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 /**
  * Displays the details of a specific place, including its name, category, address, live crowd data,
@@ -39,7 +39,7 @@ export default function PlaceDetailScreen(): JSX.Element {
   const { isFavorite, addFavorite, removeFavorite } = useFavoritesStore();
 
   const { data: crowdLive, isLoading: isLoadingCrowd } = useCrowdLive(
-      id ?? null,
+    id ?? null,
   );
   const { data: crowdHistory } = useCrowdHistory(id ?? null);
 
@@ -67,8 +67,8 @@ export default function PlaceDetailScreen(): JSX.Element {
         setIsLoadingPlace(true);
         const data = await placesService.getById(id);
         setPlace(data);
-      } catch (err: any) {
-        setError(err.message ?? "Failed to load place");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load place");
       } finally {
         setIsLoadingPlace(false);
       }
@@ -76,7 +76,10 @@ export default function PlaceDetailScreen(): JSX.Element {
 
     // Fetch place details when the component mounts or when the id changes
     fetchPlace().catch((error) => {
-      console.error("Unhandled exception inside fetchPlace hook execution:", error);
+      console.error(
+        "Unhandled exception inside fetchPlace hook execution:",
+        error,
+      );
     });
   }, [id]);
 
@@ -85,9 +88,9 @@ export default function PlaceDetailScreen(): JSX.Element {
     const loadVisitedStatus = async () => {
       try {
         const visited = await AsyncStorage.getItem(`visited_${id}`);
-        setIsVisited(visited === 'true');
+        setIsVisited(visited === "true");
       } catch (err) {
-        console.error('Failed to load visited status:', err);
+        console.error("Failed to load visited status:", err);
       }
     };
 
@@ -103,9 +106,16 @@ export default function PlaceDetailScreen(): JSX.Element {
    * @param {string} placeName - The name of the place associated with the activity.
    * @returns {Promise<void>} A promise that resolves once the activity is successfully logged and saved.
    */
-  const logActivity = async (type: 'favorite_added' | 'favorite_removed' | 'place_visited' | 'place_unvisited', placeName: string): Promise<void> => {
+  const logActivity = async (
+    type:
+      | "favorite_added"
+      | "favorite_removed"
+      | "place_visited"
+      | "place_unvisited",
+    placeName: string,
+  ): Promise<void> => {
     try {
-      const stored = await AsyncStorage.getItem('crowdy_activities') || '[]';
+      const stored = (await AsyncStorage.getItem("crowdy_activities")) || "[]";
       const activities = JSON.parse(stored);
 
       const newActivity = {
@@ -116,9 +126,9 @@ export default function PlaceDetailScreen(): JSX.Element {
       };
 
       const updated = [newActivity, ...activities].slice(0, 10);
-      await AsyncStorage.setItem('crowdy_activities', JSON.stringify(updated));
+      await AsyncStorage.setItem("crowdy_activities", JSON.stringify(updated));
     } catch (err) {
-      console.error('Failed to log activity:', err);
+      console.error("Failed to log activity:", err);
     }
   };
 
@@ -132,10 +142,10 @@ export default function PlaceDetailScreen(): JSX.Element {
 
     if (favorited) {
       await removeFavorite(place.id);
-      await logActivity('favorite_removed', place.name);
+      await logActivity("favorite_removed", place.name);
     } else {
       await addFavorite(place);
-      await logActivity('favorite_added', place.name);
+      await logActivity("favorite_added", place.name);
     }
   };
 
@@ -147,9 +157,12 @@ export default function PlaceDetailScreen(): JSX.Element {
 
     try {
       await AsyncStorage.setItem(`visited_${id}`, newVisitedStatus.toString());
-      await logActivity(newVisitedStatus ? 'place_visited' : 'place_unvisited', place.name);
+      await logActivity(
+        newVisitedStatus ? "place_visited" : "place_unvisited",
+        place.name,
+      );
     } catch (err) {
-      console.error('Failed to save visited status:', err);
+      console.error("Failed to save visited status:", err);
     }
   };
 
@@ -182,15 +195,15 @@ export default function PlaceDetailScreen(): JSX.Element {
     const webUrl = `https://maps.google.com/?q=${lat},${lng}`;
 
     try {
-      if (Platform.OS === 'ios') {
+      if (Platform.OS === "ios") {
         await Linking.openURL(iosUrl);
-      } else if (Platform.OS === 'android') {
+      } else if (Platform.OS === "android") {
         await Linking.openURL(androidUrl);
       } else {
         await Linking.openURL(webUrl);
       }
     } catch (error) {
-      console.error('Failed to open maps:', error);
+      console.error("Failed to open maps:", error);
     }
   };
 
@@ -225,7 +238,7 @@ export default function PlaceDetailScreen(): JSX.Element {
 
     // Find hour with lowest crowd
     const bestHour = futureHours.reduce((min, current) =>
-        current.crowd < min.crowd ? current : min
+      current.crowd < min.crowd ? current : min,
     );
 
     return bestHour;
@@ -238,189 +251,214 @@ export default function PlaceDetailScreen(): JSX.Element {
    * @returns {string} The formatted time string in 12-hour format with AM/PM.
    */
   const formatHour = (hour: number): string => {
-    if (hour === 0) return '12:00 AM';
+    if (hour === 0) return "12:00 AM";
     if (hour < 12) return `${hour}:00 AM`;
-    if (hour === 12) return '12:00 PM';
+    if (hour === 12) return "12:00 PM";
     return `${hour - 12}:00 PM`;
   };
 
   // Recomputed whenever fresh history data arrives (every 30 min) or the
   // clock ticks into a new hour (every 60s) — see the `now` state above.
-  const bestTime = useMemo(
-      () => getBestTimeToVisit(),
-      [crowdHistory, now]
-  );
+  const bestTime = useMemo(() => {
+    if (!crowdHistory?.days || crowdHistory.days.length === 0) {
+      return null;
+    }
+
+    // Get today's crowd data (the last day in the history array)
+    const today = crowdHistory.days[crowdHistory.days.length - 1];
+
+    if (!today?.hours) {
+      return null;
+    }
+
+    // Filter future hours today based on the current hour
+    const currentHour = now.getHours();
+    let futureHours = today.hours.filter((h) => h.hour > currentHour);
+
+    // If no future hours today, just show the best hour overall
+    if (futureHours.length === 0) {
+      futureHours = today.hours;
+    }
+
+    // If there are no hours available, return null
+    if (futureHours.length === 0) {
+      return null;
+    }
+
+    // Find the hour with the lowest crowd level
+    return futureHours.reduce((min, current) =>
+      current.crowd < min.crowd ? current : min,
+    );
+  }, [crowdHistory, now]);
 
   // ── Loading ────────────────────────────────────────────────────────────────
   if (isLoadingPlace) {
     return (
-        <View style={styles.centeredContainer}>
-          <ActivityIndicator size="large" color="#6C63FF" />
-        </View>
+      <View style={styles.centeredContainer}>
+        <ActivityIndicator size="large" color="#6C63FF" />
+      </View>
     );
   }
 
   // ── Error ──────────────────────────────────────────────────────────────────
   if (error || !place) {
     return (
-        <View style={styles.centeredContainer}>
-          <Ionicons name="alert-circle-outline" size={48} color="#EF4444" />
-          <Text style={styles.errorTitle}>Something went wrong</Text>
-          <Text style={styles.errorSubtitle}>{error ?? "Place not found"}</Text>
-          <TouchableOpacity
-              style={styles.retryButton}
-              onPress={() => router.back()}
-          >
-            <Text style={styles.retryButtonText}>Go back</Text>
-          </TouchableOpacity>
-        </View>
+      <View style={styles.centeredContainer}>
+        <Ionicons name="alert-circle-outline" size={48} color="#EF4444" />
+        <Text style={styles.errorTitle}>Something went wrong</Text>
+        <Text style={styles.errorSubtitle}>{error ?? "Place not found"}</Text>
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={() => router.back()}
+        >
+          <Text style={styles.retryButtonText}>Go back</Text>
+        </TouchableOpacity>
+      </View>
     );
   }
 
   // ── Content ────────────────────────────────────────────────────────────────
   return (
-      <ScrollView
-          style={styles.container}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Back button */}
+      <TouchableOpacity
+        style={styles.backButton}
+        onPress={() => router.back()}
+        activeOpacity={0.7}
       >
-        {/* Back button */}
+        <Ionicons name="chevron-back" size={28} color="#1A1A2E" />
+      </TouchableOpacity>
+
+      {/* Hero image */}
+      <View style={styles.hero}>
+        {place.photoUrl ? (
+          <Image source={{ uri: place.photoUrl }} style={styles.heroImage} />
+        ) : (
+          <View style={styles.heroFallback}>
+            <Ionicons name="location-outline" size={48} color="#9CA3AF" />
+          </View>
+        )}
+      </View>
+
+      {/* Place info */}
+      <View style={styles.infoSection}>
+        <View style={styles.infoHeader}>
+          <View style={styles.categoryBadge}>
+            <Text style={styles.categoryText}>
+              {capitalizeWords(place.category)}
+            </Text>
+          </View>
+          {place.rating && (
+            <View style={styles.ratingRow}>
+              <Ionicons name="star" size={14} color="#F59E0B" />
+              <Text style={styles.ratingText}>{place.rating.toFixed(1)}</Text>
+            </View>
+          )}
+        </View>
+
+        <Text style={styles.placeName}>{place.name}</Text>
+
+        <View style={styles.addressRow}>
+          <Ionicons name="location-outline" size={14} color="#9CA3AF" />
+          <Text style={styles.addressText}>{place.address}</Text>
+        </View>
+
+        {/* Favorite button overlay */}
         <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-            activeOpacity={0.7}
+          style={styles.favoriteButton}
+          onPress={handleFavoriteToggle}
+          activeOpacity={0.85}
         >
-          <Ionicons name="chevron-back" size={28} color="#1A1A2E" />
+          <Ionicons
+            name={favorited ? "heart" : "heart-outline"}
+            size={31}
+            color={favorited ? "#FF6467" : "#0A0A0A"}
+          />
         </TouchableOpacity>
 
-        {/* Hero image */}
-        <View style={styles.hero}>
-          {place.photoUrl ? (
-              <Image source={{ uri: place.photoUrl }} style={styles.heroImage} />
-          ) : (
-              <View style={styles.heroFallback}>
-                <Ionicons name="location-outline" size={48} color="#9CA3AF" />
-              </View>
-          )}
-        </View>
+        {/* Visited button */}
+        <TouchableOpacity
+          style={styles.visitedButton}
+          onPress={handleVisited}
+          activeOpacity={0.85}
+        >
+          <Ionicons
+            name={isVisited ? "bookmark" : "bookmark-outline"}
+            size={28}
+            color={isVisited ? "#0A0A0A" : "#0A0A0A"}
+          />
+        </TouchableOpacity>
 
-        {/* Place info */}
-        <View style={styles.infoSection}>
-          <View style={styles.infoHeader}>
-            <View style={styles.categoryBadge}>
-              <Text style={styles.categoryText}>{capitalizeWords(place.category)}</Text>
+        {/* Direction button */}
+        <TouchableOpacity
+          style={styles.directionButton}
+          onPress={handleOpenMaps}
+          activeOpacity={0.85}
+        >
+          <Ionicons name="navigate-circle" size={35} color="#31C950" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Live crowd meter */}
+      <View style={styles.section}>
+        {isLoadingCrowd ? (
+          <View style={styles.crowdLoading}>
+            <ActivityIndicator size="small" color="#6C63FF" />
+            <Text style={styles.crowdLoadingText}>Loading crowd data...</Text>
+          </View>
+        ) : crowdLive ? (
+          <CrowdMeter crowd={crowdLive} />
+        ) : (
+          <Text style={styles.noDataText}>No live data available</Text>
+        )}
+      </View>
+
+      {/* Crowd history chart */}
+      <View style={styles.section}>
+        {isLoadingCrowd ? (
+          <View style={styles.crowdLoading}>
+            <ActivityIndicator size="small" color="#6C63FF" />
+          </View>
+        ) : crowdHistory ? (
+          <CrowdHistoryChart history={crowdHistory} />
+        ) : (
+          <Text style={styles.noDataText}>No history available</Text>
+        )}
+      </View>
+
+      {/* Best Time to Visit */}
+      <View style={styles.section}>
+        {bestTime ? (
+          <View style={styles.bestTimeContainer}>
+            <Text style={styles.sectionTitle}>Best Time to Visit</Text>
+            <View style={styles.bestTimeContent}>
+              <Ionicons name="walk" size={24} color="#0A0A0A" />
+              <View style={styles.bestTimeText}>
+                <Text style={styles.bestTimeLabel}>Least Crowded</Text>
+                <Text style={styles.bestTimeValue}>
+                  <Ionicons name="time-outline" size={16} color="#9CA3AF" />{" "}
+                  {formatHour(bestTime.hour)} - {bestTime.crowd}% busy
+                </Text>
+              </View>
             </View>
-            {place.rating && (
-                <View style={styles.ratingRow}>
-                  <Ionicons name="star" size={14} color="#F59E0B" />
-                  <Text style={styles.ratingText}>{place.rating.toFixed(1)}</Text>
-                </View>
-            )}
+            <View style={styles.bestTimeCrowd}>
+              <View
+                style={[
+                  styles.bestTimeCrowdBar,
+                  { width: `${bestTime.crowd}%`, backgroundColor: "#31C950" },
+                ]}
+              />
+            </View>
           </View>
-
-          <Text style={styles.placeName}>{place.name}</Text>
-
-          <View style={styles.addressRow}>
-            <Ionicons name="location-outline" size={14} color="#9CA3AF" />
-            <Text style={styles.addressText}>{place.address}</Text>
-          </View>
-
-          {/* Favorite button overlay */}
-          <TouchableOpacity
-              style={styles.favoriteButton}
-              onPress={handleFavoriteToggle}
-              activeOpacity={0.85}
-          >
-            <Ionicons
-                name={favorited ? "heart" : "heart-outline"}
-                size={31}
-                color={favorited ? "#FF6467" : "#0A0A0A"}
-            />
-          </TouchableOpacity>
-
-          {/* Visited button */}
-          <TouchableOpacity
-              style={styles.visitedButton}
-              onPress={handleVisited}
-              activeOpacity={0.85}
-          >
-            <Ionicons
-                name={isVisited ? "bookmark" : "bookmark-outline"}
-                size={28}
-                color={isVisited ? "#0A0A0A" : "#0A0A0A"}
-            />
-          </TouchableOpacity>
-
-          {/* Direction button */}
-          <TouchableOpacity
-              style={styles.directionButton}
-              onPress={handleOpenMaps}
-              activeOpacity={0.85}
-          >
-            <Ionicons
-                name="navigate-circle"
-                size={35}
-                color="#31C950"
-            />
-          </TouchableOpacity>
-
-        </View>
-
-        {/* Live crowd meter */}
-        <View style={styles.section}>
-          {isLoadingCrowd ? (
-              <View style={styles.crowdLoading}>
-                <ActivityIndicator size="small" color="#6C63FF" />
-                <Text style={styles.crowdLoadingText}>Loading crowd data...</Text>
-              </View>
-          ) : crowdLive ? (
-              <CrowdMeter crowd={crowdLive} />
-          ) : (
-              <Text style={styles.noDataText}>No live data available</Text>
-          )}
-        </View>
-
-        {/* Crowd history chart */}
-        <View style={styles.section}>
-          {isLoadingCrowd ? (
-              <View style={styles.crowdLoading}>
-                <ActivityIndicator size="small" color="#6C63FF" />
-              </View>
-          ) : crowdHistory ? (
-              <CrowdHistoryChart history={crowdHistory} />
-          ) : (
-              <Text style={styles.noDataText}>No history available</Text>
-          )}
-        </View>
-
-        {/* Best Time to Visit */}
-        <View style={styles.section}>
-          {bestTime ? (
-              <View style={styles.bestTimeContainer}>
-                <Text style={styles.sectionTitle}>Best Time to Visit</Text>
-                <View style={styles.bestTimeContent}>
-                  <Ionicons name="walk" size={24} color="#0A0A0A" />
-                  <View style={styles.bestTimeText}>
-                    <Text style={styles.bestTimeLabel}>Least Crowded</Text>
-                    <Text style={styles.bestTimeValue}>
-                      <Ionicons name="time-outline" size={16} color="#9CA3AF" /> {formatHour(bestTime.hour)} - {bestTime.crowd}% busy
-                    </Text>
-                  </View>
-                </View>
-                <View style={styles.bestTimeCrowd}>
-                  <View
-                      style={[
-                        styles.bestTimeCrowdBar,
-                        { width: `${bestTime.crowd}%`, backgroundColor: '#31C950' },
-                      ]}
-                  />
-                </View>
-              </View>
-          ) : (
-              <Text style={styles.noDataText}>No future times available</Text>
-          )}
-        </View>
-      </ScrollView>
+        ) : (
+          <Text style={styles.noDataText}>No future times available</Text>
+        )}
+      </View>
+    </ScrollView>
   );
 }
 
@@ -451,16 +489,16 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   backButton: {
-    position: 'absolute',
-    top: Platform.OS === 'ios' ? 60 : 60,
+    position: "absolute",
+    top: Platform.OS === "ios" ? 60 : 60,
     left: 16,
     zIndex: 10,
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.9)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "rgba(255,255,255,0.9)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   retryButton: {
     marginTop: 8,

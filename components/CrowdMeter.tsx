@@ -1,3 +1,7 @@
+/*
+ 
+ */
+
 import { CrowdLevel, CrowdLive } from "@/types";
 import { StyleSheet, Text, View } from "react-native";
 import {JSX} from "react";
