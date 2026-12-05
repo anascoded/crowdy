@@ -29,18 +29,18 @@ const api: AxiosInstance = axios.create({
  *
  */
 api.interceptors.request.use(
-    async (config: InternalAxiosRequestConfig) => {
-        const token = await SecureStore.getItemAsync(TOKEN_KEY);
-        if (token && config.headers) {
-            config.headers.Authorization = `Bearer ${token}`;
-        }
-        console.log("Request to:", config.url, "with method:", config.method);
-        return config;
-    },
-    (error) => {
-        console.error("Request error:", error);
-        return Promise.reject(error);
-    },
+  async (config: InternalAxiosRequestConfig) => {
+    const token = await SecureStore.getItemAsync(TOKEN_KEY);
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    console.log("Request to:", config.url, "with method:", config.method);
+    return config;
+  },
+  (error) => {
+    console.error("Request error:", error);
+    return Promise.reject(error);
+  },
 );
 
 // ─── Response interceptor — handle errors & token refresh ────────────────────
@@ -71,8 +71,10 @@ api.interceptors.response.use(
         await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, data.refreshToken);
 
         if (originalRequest.headers) {
-          (originalRequest.headers as Record<string, string>).Authorization =
-            `Bearer ${data.accessToken}`;
+          (originalRequest.headers as Record<
+            string,
+            string
+          >).Authorization = `Bearer ${data.accessToken}`;
         }
 
         return api(originalRequest);

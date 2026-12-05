@@ -78,6 +78,7 @@ export const authService = {
     }
   },
 
+  // Sign out the current user
   signOut: async () => {
     try {
       await signOut();
@@ -87,6 +88,7 @@ export const authService = {
     }
   },
 
+  // Fetch the currently authenticated user's details
   me: async () => {
     try {
       const user = await getCurrentUser();
@@ -108,6 +110,7 @@ export const authService = {
     }
   },
 
+  // Resend the sign-up confirmation code to the user's email
   resendCode: async (email: string) => {
     try {
       await resendSignUpCode({ username: email.trim().toLowerCase() });
@@ -117,6 +120,7 @@ export const authService = {
     }
   },
 
+  // Register a new user with the provided email and password
   register: async (payload: SignUpPayload) => {
     try {
       const email = payload.email.trim().toLowerCase();
@@ -142,6 +146,7 @@ export const authService = {
     }
   },
 
+  // Confirm the user's registration with the provided email and confirmation code
   confirmRegistration: async (email: string, code: string) => {
     try {
       const { isSignUpComplete, nextStep } = await confirmSignUp({

@@ -2,7 +2,10 @@ import { ApiError } from "@/types";
 import { QueryClient } from "@tanstack/react-query";
 
 // ─── Query Client ─────────────────────────────────────────────────────────────
-
+/**
+ * Initializes and exports a QueryClient instance for managing server state and caching.
+ * The client is configured with default options for queries and mutations.
+ */
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
