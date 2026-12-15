@@ -1,5 +1,5 @@
 import { CrowdDay, CrowdHistory, CrowdLevel } from "@/types";
-import {useState, useRef, useEffect, JSX} from "react";
+import { useState, useRef, useEffect, JSX } from "react";
 import { Animated } from "react-native";
 import {
   ScrollView,
@@ -10,6 +10,9 @@ import {
 } from "react-native";
 import Svg, { Line, Rect, Text as SvgText } from "react-native-svg";
 
+/**
+ * Props for the CrowdHistoryChart component, including the historical crowd data.
+ */
 interface CrowdHistoryChartProps {
   history: CrowdHistory;
 }
@@ -70,9 +73,13 @@ const BAR_GAP = PLOT_WIDTH / BAR_COUNT;
  *
  * @return {JSX.Element} A React component that renders the crowd history chart.
  */
-export default function CrowdHistoryChart({ history }: CrowdHistoryChartProps): JSX.Element {
+export default function CrowdHistoryChart({
+  history,
+}: CrowdHistoryChartProps): JSX.Element {
   const scrollViewRef = useRef<ScrollView>(null);
-  const [selectedDayIndex, setSelectedDayIndex] = useState(history.days.length - 1);
+  const [selectedDayIndex, setSelectedDayIndex] = useState(
+    history.days.length - 1,
+  );
   const [tooltip, setTooltip] = useState<{
     hour: number;
     percentage: number;
@@ -95,18 +102,18 @@ export default function CrowdHistoryChart({ history }: CrowdHistoryChartProps): 
     });
 
     Animated.loop(
-        Animated.sequence([
-          Animated.timing(blinkAnim, {
-            toValue: 0.4,
-            duration: 800,
-            useNativeDriver: false,
-          }),
-          Animated.timing(blinkAnim, {
-            toValue: 1,
-            duration: 800,
-            useNativeDriver: false,
-          }),
-        ]),
+      Animated.sequence([
+        Animated.timing(blinkAnim, {
+          toValue: 0.4,
+          duration: 800,
+          useNativeDriver: false,
+        }),
+        Animated.timing(blinkAnim, {
+          toValue: 1,
+          duration: 800,
+          useNativeDriver: false,
+        }),
+      ]),
     ).start();
 
     return () => {
@@ -118,171 +125,172 @@ export default function CrowdHistoryChart({ history }: CrowdHistoryChartProps): 
   const currentHour = new Date().getHours();
 
   return (
-      <View style={styles.container}>
-        {/* Title */}
-        <Text style={styles.title}>Crowd History</Text>
-        <Text style={styles.subtitle}>Hour by hour — last 7 days</Text>
+    <View style={styles.container}>
+      {/* Title */}
+      <Text style={styles.title}>Crowd History</Text>
+      <Text style={styles.subtitle}>Hour by hour — last 7 days</Text>
 
-        {/* Day selector */}
-        <ScrollView
-            ref={scrollViewRef}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.daySelector}
-        >
-          {history.days.map((day, index) => {
-            const isSelected = index === selectedDayIndex;
-            const label = DAY_LABELS[day.day] ?? `Day ${index + 1}`;
-            const date = new Date(Number(day.date));
-            const dateLabel = `${date.getMonth() + 1}/${date.getDate()}`;
+      {/* Day selector */}
+      <ScrollView
+        ref={scrollViewRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.daySelector}
+      >
+        {history.days.map((day, index) => {
+          const isSelected = index === selectedDayIndex;
+          const label = DAY_LABELS[day.day] ?? `Day ${index + 1}`;
+          const date = new Date(Number(day.date));
+          const dateLabel = `${date.getMonth() + 1}/${date.getDate()}`;
 
-            return (
-                <TouchableOpacity
-                    key={day.date}
-                    style={[styles.dayTab, isSelected && styles.dayTabSelected]}
-                    onPress={() => {
-                      setSelectedDayIndex(index);
-                      setTooltip(null);
-                    }}
-                    activeOpacity={0.75}
-                >
-                  <Text
-                      style={[
-                        styles.dayTabLabel,
-                        isSelected && styles.dayTabLabelSelected,
-                      ]}
-                  >
-                    {label}
-                  </Text>
-                  <Text
-                      style={[
-                        styles.dayTabDate,
-                        isSelected && styles.dayTabDateSelected,
-                      ]}
-                  >
-                    {dateLabel}
-                  </Text>
-                </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-
-        {/* Tooltip */}
-        {tooltip && (
-            <View style={styles.tooltip}>
-              <Text style={styles.tooltipText}>
-                {tooltip.hour}:00 — {tooltip.percentage}%
+          return (
+            <TouchableOpacity
+              key={day.date}
+              style={[styles.dayTab, isSelected && styles.dayTabSelected]}
+              onPress={() => {
+                setSelectedDayIndex(index);
+                setTooltip(null);
+              }}
+              activeOpacity={0.75}
+            >
+              <Text
+                style={[
+                  styles.dayTabLabel,
+                  isSelected && styles.dayTabLabelSelected,
+                ]}
+              >
+                {label}
               </Text>
-            </View>
-        )}
+              <Text
+                style={[
+                  styles.dayTabDate,
+                  isSelected && styles.dayTabDateSelected,
+                ]}
+              >
+                {dateLabel}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
 
-        {/* Chart */}
-        {selectedDay ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <Svg width={CHART_WIDTH} height={CHART_HEIGHT}>
-                {/* Y-axis gridlines at 25, 50, 75, 100 */}
-                {[25, 50, 75, 100].map((tick) => {
-                  const y = PADDING.top + PLOT_HEIGHT - (tick / 100) * PLOT_HEIGHT;
-                  return (
-                      <Line
-                          key={tick}
-                          x1={PADDING.left}
-                          y1={y}
-                          x2={PADDING.left + PLOT_WIDTH}
-                          y2={y}
-                          stroke="#F3F4F6"
-                          strokeWidth={1}
-                          strokeDasharray="4,4"
-                      />
-                  );
-                })}
-
-                {/* Y-axis labels */}
-                {[0, 50, 100].map((tick) => {
-                  const y = PADDING.top + PLOT_HEIGHT - (tick / 100) * PLOT_HEIGHT;
-                  return (
-                      <SvgText
-                          key={tick}
-                          x={PADDING.left - 10}
-                          y={y + 4}
-                          fontSize={9}
-                          fill="#9CA3AF"
-                          textAnchor="end"
-                      >
-                        {tick}%
-                      </SvgText>
-                  );
-                })}
-
-                {/* Bars */}
-                {selectedDay.hours.map((h) => {
-                  const barHeight = (h.percentage / 100) * PLOT_HEIGHT;
-                  const x =
-                      PADDING.left + h.hour * BAR_GAP + (BAR_GAP - BAR_WIDTH) / 2;
-                  const y = PADDING.top + PLOT_HEIGHT - barHeight;
-
-                  const isCurrentHour = h.hour === currentHour && selectedDayIndex === history.days.length - 1;
-
-                  return (
-                      <Rect
-                          key={h.hour}
-                          x={x}
-                          y={barHeight > 0 ? y : PADDING.top + PLOT_HEIGHT - 2}
-                          width={BAR_WIDTH}
-                          height={Math.max(barHeight, 2)}
-                          rx={2}
-                          fill={LEVEL_COLORS[h.level]}
-                          opacity={isCurrentHour ? opacityValue : 0.9}
-                          stroke={isCurrentHour ? "#A6A09B" : "none"}
-                          strokeWidth={isCurrentHour ? 0.5 : 0}
-                          onPress={() =>
-                              setTooltip(
-                                  tooltip?.hour === h.hour
-                                      ? null
-                                      : { hour: h.hour, percentage: h.percentage },
-                              )
-                          }
-                      />
-                  );
-                })}
-
-                {/* X-axis labels every 6 hours */}
-                {[0, 6, 12, 18, 23].map((hour) => {
-                  const x = PADDING.left + hour * BAR_GAP + BAR_GAP / 2;
-                  return (
-                      <SvgText
-                          key={hour}
-                          x={x}
-                          y={CHART_HEIGHT - 6}
-                          fontSize={9}
-                          fill="#9CA3AF"
-                          textAnchor="middle"
-                      >
-                        {hour}h
-                      </SvgText>
-                  );
-                })}
-              </Svg>
-            </ScrollView>
-        ) : (
-            <View style={styles.emptyChart}>
-              <Text style={styles.emptyText}>No data available for this day</Text>
-            </View>
-        )}
-
-        {/* Legend */}
-        <View style={styles.legend}>
-          {(Object.entries(LEVEL_COLORS) as [CrowdLevel, string][]).map(
-              ([level, color]) => (
-                  <View key={level} style={styles.legendItem}>
-                    <View style={[styles.legendDot, { backgroundColor: color }]} />
-                    <Text style={styles.legendLabel}>{level.replace("_", " ")}</Text>
-                  </View>
-              ),
-          )}
+      {/* Tooltip */}
+      {tooltip && (
+        <View style={styles.tooltip}>
+          <Text style={styles.tooltipText}>
+            {tooltip.hour}:00 — {tooltip.percentage}%
+          </Text>
         </View>
+      )}
+
+      {/* Chart */}
+      {selectedDay ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <Svg width={CHART_WIDTH} height={CHART_HEIGHT}>
+            {/* Y-axis gridlines at 25, 50, 75, 100 */}
+            {[25, 50, 75, 100].map((tick) => {
+              const y = PADDING.top + PLOT_HEIGHT - (tick / 100) * PLOT_HEIGHT;
+              return (
+                <Line
+                  key={tick}
+                  x1={PADDING.left}
+                  y1={y}
+                  x2={PADDING.left + PLOT_WIDTH}
+                  y2={y}
+                  stroke="#F3F4F6"
+                  strokeWidth={1}
+                  strokeDasharray="4,4"
+                />
+              );
+            })}
+
+            {/* Y-axis labels */}
+            {[0, 50, 100].map((tick) => {
+              const y = PADDING.top + PLOT_HEIGHT - (tick / 100) * PLOT_HEIGHT;
+              return (
+                <SvgText
+                  key={tick}
+                  x={PADDING.left - 10}
+                  y={y + 4}
+                  fontSize={9}
+                  fill="#9CA3AF"
+                  textAnchor="end"
+                >
+                  {tick}%
+                </SvgText>
+              );
+            })}
+
+            {/* Bars */}
+            {selectedDay.hours.map((h) => {
+              const barHeight = (h.percentage / 100) * PLOT_HEIGHT;
+              const x =
+                PADDING.left + h.hour * BAR_GAP + (BAR_GAP - BAR_WIDTH) / 2;
+              const y = PADDING.top + PLOT_HEIGHT - barHeight;
+
+              const isCurrentHour =
+                h.hour === currentHour &&
+                selectedDayIndex === history.days.length - 1;
+
+              return (
+                <Rect
+                  key={h.hour}
+                  x={x}
+                  y={barHeight > 0 ? y : PADDING.top + PLOT_HEIGHT - 2}
+                  width={BAR_WIDTH}
+                  height={Math.max(barHeight, 2)}
+                  rx={2}
+                  fill={LEVEL_COLORS[h.level]}
+                  opacity={isCurrentHour ? opacityValue : 0.9}
+                  stroke={isCurrentHour ? "#A6A09B" : "none"}
+                  strokeWidth={isCurrentHour ? 0.5 : 0}
+                  onPress={() =>
+                    setTooltip(
+                      tooltip?.hour === h.hour
+                        ? null
+                        : { hour: h.hour, percentage: h.percentage },
+                    )
+                  }
+                />
+              );
+            })}
+
+            {/* X-axis labels every 6 hours */}
+            {[0, 6, 12, 18, 23].map((hour) => {
+              const x = PADDING.left + hour * BAR_GAP + BAR_GAP / 2;
+              return (
+                <SvgText
+                  key={hour}
+                  x={x}
+                  y={CHART_HEIGHT - 6}
+                  fontSize={9}
+                  fill="#9CA3AF"
+                  textAnchor="middle"
+                >
+                  {hour}h
+                </SvgText>
+              );
+            })}
+          </Svg>
+        </ScrollView>
+      ) : (
+        <View style={styles.emptyChart}>
+          <Text style={styles.emptyText}>No data available for this day</Text>
+        </View>
+      )}
+
+      {/* Legend */}
+      <View style={styles.legend}>
+        {(Object.entries(LEVEL_COLORS) as [CrowdLevel, string][]).map(
+          ([level, color]) => (
+            <View key={level} style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: color }]} />
+              <Text style={styles.legendLabel}>{level.replace("_", " ")}</Text>
+            </View>
+          ),
+        )}
       </View>
-  );
+);
 }
 
 // Styles
