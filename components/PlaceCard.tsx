@@ -1,9 +1,12 @@
 import { Place } from "@/types";
+import { capitalizeWords } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
+import { JSX } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import {capitalizeWords} from "@/utils";
-import {JSX} from "react";
 
+/**
+ * Props for the PlaceCard component, including the place details, press actions, and favorite status.
+ */
 interface PlaceCardProps {
   place: Place;
   onPress: () => void;
@@ -62,7 +65,9 @@ export default function PlaceCard({
         </Text>
         <View style={styles.meta}>
           <View style={styles.categoryBadge}>
-            <Text style={styles.categoryText}>{capitalizeWords(place.category)}</Text>
+            <Text style={styles.categoryText}>
+              {capitalizeWords(place.category)}
+            </Text>
           </View>
           {place.rating && (
             <View style={styles.rating}>
@@ -91,6 +96,11 @@ export default function PlaceCard({
   );
 }
 
+/**
+ * Styles for the PlaceCard component, defining the layout, colors, and typography for various elements such as
+ * the card container, thumbnail, image, info section, name, address, meta information, category badge,
+ * rating display, and favorite button. These styles ensure a consistent and visually appealing presentation of the place details.
+ */
 const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
